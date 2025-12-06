@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>TaliaLink Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard.css">
+    <style>
+        .btn-close-dash {
+            background-color: transparent;
+            color: #ef4444;
+            border: 1px solid #ef4444;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            width: 100%;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-close-dash:hover {
+            background-color: #fef2f2;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">📊</div>
+                <h1 data-i18n="dash_title">TaliaLink</h1>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-tab="monitor" data-i18n="nav_monitor">Monitoring</button>
+                <button class="nav-btn" data-tab="audit">🕷️ Site Audit</button>
+                <button class="nav-btn" data-tab="bulk" data-i18n="nav_bulk">Bulk Check</button>
+                <button class="nav-btn" data-tab="settings" data-i18n="nav_settings">Settings & Email</button>
+                <button class="nav-btn" data-tab="logs" data-i18n="nav_logs">Logs</button>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="runCheckNow" class="btn-primary-outline" style="width:100%" data-i18n="btn_check_now">⚡ Run
+                    Check Now</button>
+                <button id="closeDashboardBtn" class="btn-close-dash" data-i18n="dashboard_back">Close</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+
+            <!-- Tab: Monitor -->
+            <section id="tab-monitor" class="tab-content active">
+                <header class="section-header">
+                    <h2 data-i18n="header_monitor">Monitored Links</h2>
+                    <p data-i18n="desc_monitor">Links in this list will be checked automatically.</p>
+                </header>
+
+                <div class="add-url-box">
+                    <input type="url" id="newUrlInput" data-i18n="placeholder_url"
+                        placeholder="https://example.com..." />
+                    <button id="addUrlBtn" class="btn-primary" data-i18n="btn_add">+ Add</button>
+                </div>
+
+                <div class="table-card">
+                    <table id="monitorTable">
+                        <thead>
+                            <tr>
+                                <th data-i18n="th_url">URL</th>
+                                <th width="150" data-i18n="th_last">Last Check</th>
+                                <th width="120" data-i18n="th_status">Status</th>
+                                <th width="80" data-i18n="th_actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div id="emptyState" class="empty-state" style="display:none;" data-i18n="empty_monitor">
+                        No monitored links. Add one above!
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Audit -->
+            <section id="tab-audit" class="tab-content">
+                <header class="section-header">
+                    <h2>Site Audit (Crawler)</h2>
+                    <p>Recursively scan a domain for broken links.</p>
+                </header>
+
+                <div class="table-card" style="padding:20px; overflow:visible;">
+                    <div class="form-grid"
+                        style="grid-template-columns: 1fr 3fr 1fr 1fr 1fr; align-items:end; margin-top:0;">
+                        <!-- Input Mode Selector -->
+                        <div class="form-group">
+                            <label data-i18n="lbl_mode">Input Mode</label>
+                            <select id="auditMode"
+                                style="padding:12px; border:1px solid var(--border); border-radius:8px; width:100%; background:var(--bg-app); color:var(--text-main);">
+                                <option value="url" selected data-i18n="opt_url">Single URL</option>
+                                <option value="sitemap" data-i18n="opt_sitemap">Sitemap XML</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Start URL / Sitemap XML</label>
+                            <input type="url" id="auditUrl" placeholder="https://example.com" />
+                        </div>
+                        <div class="form-group">
+                            <label>Max Depth</label>
+                            <select id="auditDepth"
+                                style="padding:12px; border:1px solid var(--border); border-radius:8px; width:100%; background:var(--bg-app); color:var(--text-main);">
+                                <option value="1">1 (Single Page)</option>
+                                <option value="2" selected>2 (Links on Home)</option>
+                                <option value="3">3 (Deep)</option>
+                                <option value="4">4 (Very Deep)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Max Pages</label>
+                            <select id="auditMaxPages"
+                                style="padding:12px; border:1px solid var(--border); border-radius:8px; width:100%; background:var(--bg-app); color:var(--text-main);">
+                                <option value="10">10</option>
+                                <option value="50" selected>50</option>
+                                <option value="100">100</option>
+                                <option value="150">150</option>
+                                <option value="250">250</option>
+                            </select>
+                        </div>
+                        <button id="startAuditBtn" class="btn-primary" style="height:42px;">Start Audit</button>
+                    </div>
+
+                    <div id="auditProgressArea" style="margin-top:20px; display:none;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                            <span id="auditStatusText" style="font-weight:600; font-size:13px;">Scanning...</span>
+                            <button id="stopAuditBtn" class="btn-del" style="font-size:11px;">STOP</button>
+                        </div>
+                        <div class="progress-track">
+                            <div id="auditProgressBar" class="progress-fill" style="width:0%"></div>
+                        </div>
+                        <div style="font-size:11px; color:var(--text-sec); margin-top:4px;" id="auditStats">
+                            Scanned: 0 | Queue: 0
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View Toggle Buttons (Hidden initially) -->
+                <div id="auditViewControls" style="margin-top:20px; display:none; gap:10px;">
+                    <button id="viewTableBtn" class="btn-secondary active" data-i18n="btn_view_table">View
+                        Table</button>
+                    <button id="viewGraphBtn" class="btn-secondary" data-i18n="btn_view_graph">View Graph</button>
+                </div>
+
+                <!-- Table Container -->
+                <div id="auditTableContainer" class="table-card" style="margin-top:10px;">
+                    <table id="auditTable">
+                        <thead>
+                            <tr>
+                                <th>Page URL</th>
+                                <th>Status</th>
+                                <th>Links</th>
+                                <th>Broken</th>
+                                <th>Depth</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <!-- Graph Container -->
+                <div id="auditGraphContainer" class="table-card"
+                    style="margin-top:10px; display:none; height:600px; position:relative; overflow:hidden; background:#1e293b;">
+                    <canvas id="networkGraph" style="width:100%; height:100%; display:block;"></canvas>
+                    <div
+                        style="position:absolute; top:10px; left:10px; color:white; font-size:12px; background:rgba(0,0,0,0.5); padding:5px 10px; border-radius:4px;">
+                        Scroll to Zoom • Drag to Move • Click Node to Open
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Bulk Checker -->
+            <section id="tab-bulk" class="tab-content">
+                <header class="section-header">
+                    <h2 data-i18n="header_bulk">Bulk URL Checker</h2>
+                    <p data-i18n="desc_bulk">Paste a list of URLs to check them all at once.</p>
+                </header>
+
+                <div class="table-card" style="padding:20px;">
+                    <textarea id="bulkInput" rows="10"
+                        style="width:100%; padding:15px; border:1px solid var(--border); border-radius:8px; font-family:monospace; font-size:13px; resize:vertical; background:var(--bg-app); color:var(--text-main);"
+                        data-i18n="placeholder_bulk"
+                        placeholder="https://site1.com&#10;https://site2.com/page"></textarea>
+
+                    <div style="margin-top:15px; display:flex; justify-content:space-between; align-items:center;">
+                        <span id="bulkStatus"
+                            style="font-size:13px; font-weight:600; color:var(--text-muted);">Ready</span>
+                        <button id="startBulkBtn" class="btn-primary" data-i18n="btn_bulk_start">Start Bulk
+                            Check</button>
+                    </div>
+
+                    <div class="progress-track" style="margin-top:15px; display:none;" id="bulkProgressTrack">
+                        <div id="bulkProgressBar" class="progress-fill" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <div class="table-card" style="margin-top:24px;">
+                    <table id="bulkTable">
+                        <thead>
+                            <tr>
+                                <th data-i18n="th_url">URL</th>
+                                <th data-i18n="th_status">Status</th>
+                                <th>Redirect</th>
+                                <th>Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Tab: Settings -->
+            <section id="tab-settings" class="tab-content">
+                <header class="section-header">
+                    <h2 data-i18n="header_notif">Notification Config</h2>
+                    <p data-i18n="desc_notif">Decide how to be notified.</p>
+                </header>
+
+                <div class="settings-card">
+                    <div class="setting-row"
+                        style="display:block; border-bottom:1px solid #f1f5f9; padding-bottom:20px; margin-bottom:20px;">
+                        <div class="setting-info" style="margin-bottom:12px;">
+                            <h3 data-i18n="ua_title">User Agent</h3>
+                            <p data-i18n="ua_desc">Identity presentation.</p>
+                        </div>
+                        <div style="display:flex; gap:10px;">
+                            <select id="uaSelect"
+                                style="flex:1; padding: 10px; border: 1px solid var(--border); border-radius: 6px;">
+                                <option value="default">Default (Browser)</option>
+                                <option value="googlebot">Googlebot (Crawler)</option>
+                                <option value="stealth">Stealth (Chrome Windows)</option>
+                                <option value="custom">Custom...</option>
+                            </select>
+                            <input type="text" id="uaCustom" placeholder="User-Agent string..."
+                                style="flex:2; display:none; padding: 10px; border: 1px solid var(--border); border-radius: 6px;">
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <h3 data-i18n="notif_browser">Browser Notif</h3>
+                            <p>Chrome Push Notifications</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggleBrowserNotif">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <h3 data-i18n="notif_email">Email Notif</h3>
+                            <p>Via EmailJS</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggleEmailNotif">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div id="emailConfigBox" class="email-config-box hidden">
+                        <h4 data-i18n="header_creds">EmailJS Credentials</h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Service ID</label>
+                                <input type="text" id="cjsService" placeholder="service_xxxx">
+                            </div>
+                            <div class="form-group">
+                                <label>Template ID</label>
+                                <input type="text" id="cjsTemplate" placeholder="template_xxxx">
+                            </div>
+                            <div class="form-group">
+                                <label>Public Key</label>
+                                <input type="text" id="cjsKey" placeholder="user_xyz">
+                            </div>
+                            <div class="form-group">
+                                <label>Email To</label>
+                                <input type="email" id="emailDest" placeholder="you@email.com">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button id="saveEmailConfig" class="btn-primary" data-i18n="btn_save_email">Save
+                                Config</button>
+                            <button id="testEmailBtn" class="btn-secondary" data-i18n="btn_test_email">Send
+                                Test</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Logs -->
+            <section id="tab-logs" class="tab-content">
+                <header class="section-header">
+                    <h2 data-i18n="nav_logs">Logs</h2>
+                    <button id="clearLogsBtn" class="btn-small">Clear</button>
+                </header>
+                <div class="logs-container" id="logsContainer"></div>
+            </section>
+        </main>
+    </div>
+    <script src="dashboard.js" type="module"></script>
+</body>
+
+</html>

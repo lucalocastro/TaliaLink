@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "TaliaLink",
+  "version": "1.6",
+  "description": "TaliaLink: Analisi SEO avanzata, verifica Status Code, Redirect Chain, Controlli Javascript, e recupero Wayback Machine.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https: http:;"
+  },
+  "homepage_url": "https://github.com/LucaLoCastro/TaliaLink"
+}
