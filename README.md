@@ -1,6 +1,6 @@
 # TaliaLink 🔍
 
-![License](https://img.shields.io/badge/license-MIT-blue) ![Version](https://img.shields.io/badge/version-1.6.0-green) ![Chrome](https://img.shields.io/badge/chrome-extension-yellow)
+![License](https://img.shields.io/badge/license-GPLv3-blue) ![Version](https://img.shields.io/badge/version-1.6.0-green) ![Chrome](https://img.shields.io/badge/chrome-extension-yellow)
 
 **TaliaLink** is a powerful Chrome Extension designed for SEO specialists, Web Developers, and Content Creators. It analyzes all links on a webpage to detect broken links, redirect loops, security risks, and SEO opportunities.
 
@@ -70,7 +70,7 @@ To see Domain Authority (DA) scores:
 
 ## 📝 License
 
-Distributed under the MIT License. See `LICENSE` for more information.
+Distributed under the GNU General Public License v3. See `LICENSE` for more information.
 
 ---
 *Built with ❤️ for better web standards.*
